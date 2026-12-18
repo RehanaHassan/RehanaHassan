@@ -73,7 +73,13 @@
 <img src="https://github-readme-streak-stats.herokuapp.com/?user=RehanaHassan&hide_border=true&background=0D0221&ring=FF4FCB&fire=FF4FCB&currStreakNum=FFFFFF&currStreakLabel=FF4FCB&sideNums=FFFFFF&sideLabels=FFFFFF&dates=FFFFFF" alt="RehanaHassan's GitHub streak" />
 </p>
 
-<br> ![snake gif](https://github.com/RehanaHassan/RehanaHassan/blob/output/github-snake.svg) <br>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RehanaHassan/RehanaHassan/output/github-butterfly-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RehanaHassan/RehanaHassan/output/github-butterfly.svg" />
+    <img alt="A butterfly flying over my contribution grid and eating the activity boxes" src="https://raw.githubusercontent.com/RehanaHassan/RehanaHassan/output/github-butterfly-dark.svg" />
+  </picture>
+</p>
 
 
 ---

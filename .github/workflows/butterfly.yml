@@ -1,0 +1,43 @@
+name: GitHub Butterfly
+
+on:
+  # Redraw daily at midnight UTC
+  schedule:
+    - cron: "0 0 * * *"
+  # Allow manual runs
+  workflow_dispatch:
+  # Redraw on pushes to main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Draws dist/github-butterfly.svg and dist/github-butterfly-dark.svg
+      - name: Generate Butterfly Animations
+        run: node .github/butterfly/generate.mjs "${{ github.repository_owner }}" dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy to Output Branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: output
+          commit_message: "Update butterfly animation [skip ci]"
