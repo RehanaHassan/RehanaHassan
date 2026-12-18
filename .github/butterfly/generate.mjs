@@ -258,7 +258,7 @@ function build(calendar, theme) {
   const butterfly = `
   <g class="bf">
     <g class="bob">
-      <g transform="scale(1.15)" filter="url(#glow)">
+      <g transform="scale(.92)" filter="url(#glow)">
         <g class="wl">${wing}</g>
         <g class="wr">${wing}</g>
         <ellipse cx="0" cy="1.5" rx="1.4" ry="6.5" fill="${theme.body}"/>
