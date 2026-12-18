@@ -24,9 +24,10 @@ const THEMES = {
     cardEdge: "#ead7ff",
     empty: "#f3eaff",
     levels: ["#f3eaff", "#dcc3ff", "#b77dff", "#9d33d6", "#ff4fcb"],
-    pixEdge: "#db2777",
-    pixFill: "#a855f7",
-    pixSpot: "#f59e0b",
+    wingA: "#ff4fcb",
+    wingB: "#ffb86b",
+    wingEdge: "#3b0764",
+    spot: "#ffffff",
     body: "#2a0845",
     glow: "#ff4fcb",
     sparkle: "#f59e0b",
@@ -36,9 +37,10 @@ const THEMES = {
     cardEdge: "#2a1050",
     empty: "#1d0d38",
     levels: ["#1d0d38", "#4a1d7a", "#7b2cbf", "#b5179e", "#ff4fcb"],
-    pixEdge: "#ff4fcb",
-    pixFill: "#c084fc",
-    pixSpot: "#ffd166",
+    wingA: "#ff4fcb",
+    wingB: "#ffd166",
+    wingEdge: "#fde7ff",
+    spot: "#ffffff",
     body: "#fde7ff",
     glow: "#ff4fcb",
     sparkle: "#ffd166",
@@ -245,55 +247,33 @@ function build(calendar, theme) {
     })
     .join("\n  ");
 
-  // Pixel butterfly: wings built from little squares, like the boxes it eats.
-  // Rows of the right wing; x = column out from the body, y = row.
-  const S = 2.6;
-  const WING = {
-    "-5": [3, 4, 5],
-    "-4": [2, 3, 4, 5, 6],
-    "-3": [1, 2, 3, 4, 5, 6, 7],
-    "-2": [1, 2, 3, 4, 5, 6, 7],
-    "-1": [1, 2, 3, 4, 5, 6],
-    0: [1, 2, 3, 4],
-    1: [1, 2, 3, 4, 5],
-    2: [1, 2, 3, 4, 5],
-    3: [2, 3, 4],
-    4: [3],
-  };
-  const SPOTS = new Set(["4,-3", "5,-2", "3,1"]);
-  const px = (x, y, w, h, fill) => `<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx=".4" fill="${fill}"/>`;
-  const wing = Object.entries(WING)
-    .flatMap(([row, xs]) => {
-      const y = Number(row);
-      const lo = Math.min(...xs);
-      const hi = Math.max(...xs);
-      return xs.map((x) => {
-        const edge = x === lo || x === hi || y === -5 || y === 4;
-        const fill = edge ? theme.pixEdge : SPOTS.has(`${x},${y}`) ? theme.pixSpot : theme.pixFill;
-        return px((x - 1) * S + 0.9, y * S - 1, S - 0.4, S - 0.4, fill);
-      });
-    })
-    .join("");
-  const bodyPx =
-    [-4, -3, -2, -1, 0, 1, 2, 3].map((y) => px(-1, y * S - 1, 2, S - 0.4, theme.body)).join("") +
-    px(-2.2, -13, 1.2, 1.6, theme.body) +
-    px(1, -13, 1.2, 1.6, theme.body) +
-    px(-3.6, -15, 1.8, 1.8, theme.pixSpot) +
-    px(1.8, -15, 1.8, 1.8, theme.pixSpot);
+  const wing = `
+        <path d="M0 -1 C 3 -13, 15 -13, 13.5 -4 C 12.5 1.5, 4 1.5, 0 1 Z" fill="url(#wt)" stroke="${theme.wingEdge}" stroke-width=".8"/>
+        <path d="M0 .5 C 5 1, 11 3.5, 9 9 C 7 12.5, 1.5 8, 0 2.5 Z" fill="url(#wb)" stroke="${theme.wingEdge}" stroke-width=".8"/>
+        <path d="M1.5 -1 C 4 -6, 8 -8.5, 11 -7" stroke="${theme.wingEdge}" stroke-width=".4" fill="none" opacity=".6"/>
+        <circle cx="9" cy="-6" r="1.5" fill="${theme.spot}" opacity=".9"/>
+        <circle cx="11.3" cy="-3.2" r=".8" fill="${theme.spot}" opacity=".8"/>
+        <circle cx="6" cy="5.5" r="1" fill="${theme.spot}" opacity=".8"/>`;
 
   const butterfly = `
   <g class="bf">
     <g class="bob">
-      <g transform="scale(.86)" filter="url(#glow)">
+      <g transform="scale(1.15)" filter="url(#glow)">
         <g class="wl">${wing}</g>
         <g class="wr">${wing}</g>
-        ${bodyPx}
+        <ellipse cx="0" cy="1.5" rx="1.4" ry="6.5" fill="${theme.body}"/>
+        <circle cx="0" cy="-5.8" r="1.8" fill="${theme.body}"/>
+        <path d="M-.6 -7 Q -2 -10.5 -4.2 -11.8 M.6 -7 Q 2 -10.5 4.2 -11.8" stroke="${theme.body}" stroke-width=".7" fill="none" stroke-linecap="round"/>
+        <circle cx="-4.2" cy="-11.8" r=".9" fill="${theme.sparkle}"/>
+        <circle cx="4.2" cy="-11.8" r=".9" fill="${theme.sparkle}"/>
       </g>
     </g>
   </g>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
   <defs>
+    <linearGradient id="wt" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${theme.wingA}"/><stop offset="1" stop-color="${theme.wingB}"/></linearGradient>
+    <linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${theme.wingB}"/><stop offset="1" stop-color="${theme.wingA}"/></linearGradient>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/>
       <feFlood flood-color="${theme.glow}" flood-opacity=".65" result="tint"/>
