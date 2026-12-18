@@ -126,11 +126,18 @@ function build(calendar, theme) {
 
   const start = { x: -20, y: height / 2 };
   const exit = { x: width + 20, y: height / 2 };
-  const tour = planTour(food, start);
+  // Eat the lightest boxes first, then each darker level in turn.
+  // Within a level it sweeps the year left to right.
+  const tour = [];
+  for (let level = 1; level <= 4; level++) {
+    const from = tour.length ? center(tour[tour.length - 1]) : start;
+    tour.push(...planTour(food.filter((c) => c.level === level), from));
+  }
 
-  // Timeline in seconds: fly (speed px/s), then hover briefly on each box.
-  const SPEED = 140;
-  const HOVER = 0.14;
+  // Timeline in seconds: each hop takes a gentle, unhurried time that grows
+  // slowly with distance, then the butterfly lingers on the box to eat it.
+  const HOVER = 0.4;
+  const hopTime = (dist) => 0.45 + Math.sqrt(dist) / 11;
   const points = []; // {t, x, y, angle}
   const eatenAt = new Map();
   let t = 0;
@@ -147,7 +154,7 @@ function build(calendar, theme) {
     let heading = (Math.atan2(dy, dx) * 180) / Math.PI + 90; // butterfly art faces up
     while (heading - angle > 180) heading -= 360;
     while (heading - angle < -180) heading += 360;
-    const dur = Math.max(dist / SPEED, 0.12);
+    const dur = hopTime(dist);
     // swoop: bend each hop sideways a little, alternating sides
     const bend = Math.min(dist * 0.3, 14) * side;
     side = -side;
@@ -174,8 +181,8 @@ function build(calendar, theme) {
   const total = regrowAt + 1.6;
   points.push({ t: total, ...exit, angle });
 
-  // keep the loop a sensible length whatever the number of boxes
-  const duration = Math.min(Math.max(total, 10), 90);
+  // Very busy years would make a huge loop, so cap it at 3 minutes.
+  const duration = Math.min(total, 180);
 
   // ---------- svg ----------
   const css = [];
@@ -188,8 +195,8 @@ function build(calendar, theme) {
   css.push(`.bf{animation:fly ${D} linear infinite}`);
   css.push(`@keyframes flapL{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}`);
   css.push(`@keyframes flapR{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-.2)}}`);
-  css.push(`.wl{animation:flapL .3s ease-in-out infinite}`);
-  css.push(`.wr{animation:flapR .3s ease-in-out infinite}`);
+  css.push(`.wl{animation:flapL .4s ease-in-out infinite}`);
+  css.push(`.wr{animation:flapR .4s ease-in-out infinite}`);
   css.push(`@keyframes bob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(1.5px)}}`);
   css.push(`.bob{animation:bob .6s ease-in-out infinite}`);
   css.push(`@keyframes twinkle{0%,100%{transform:scale(.4) rotate(0deg)}50%{transform:scale(1) rotate(45deg)}}`);
